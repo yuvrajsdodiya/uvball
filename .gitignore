@@ -1,0 +1,32 @@
+# Secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+dist/
+.turbo/
+
+# Local files
+*.log
+.DS_Store
+Thumbs.db
+# Netlify generated files
+.netlify/
+**/.netlify/
+
+# Local editor configuration
+.vscode/
