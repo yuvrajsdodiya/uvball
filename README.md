@@ -237,9 +237,6 @@ Set the frontend API URL to your deployed backend URL.
 
 **Yuvraj Singh Dodiya**
 
-- GitHub: https://github.com/yuvraj
-- LinkedIn: https://linkedin.com/in/yuvraj
-
 ---
 
 ⭐ If you find this project interesting, consider giving it a star on GitHub.
