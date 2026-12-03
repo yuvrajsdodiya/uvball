@@ -1,79 +1,247 @@
-# UCL 2027
+# ⚽ UVCL – UEFA Champions League 2024–25
 
-A starter full-stack UEFA Champions League 2026/27 dashboard. The project is designed around a persistent database and scheduled data synchronisation; it does not require manual fixture or score edits once a supported provider is connected.
+A full-stack UEFA Champions League analytics platform built to explore the 2024–25 season through fixtures, results, standings, player statistics, and an interactive dashboard.
 
-## Architecture
+🔗 **Live Demo:** https://uvcl.netlify.app/
 
-- `frontend/`: Next.js App Router dashboard (fixtures, standings, scorers, knockout overview).
-- `backend/`: FastAPI service, API-Football adapter, cached API endpoints, scheduled sync entry point.
-- `supabase/schema.sql`: PostgreSQL tables for competitions, teams, fixtures, players, events and sync state.
+---
 
-## Data provider and limitations
+## 📌 Overview
 
-The initial adapter targets API-Football (`https://www.api-football.com/`). Its free plan currently advertises 100 requests/day and endpoints for fixtures, standings, events, lineups, top scorers and statistics. Coverage is season/competition-specific and must be checked before relying on any field. API documentation: `https://www.api-football.com/documentation-v3`.
+UVCL is a football analytics web application that brings UEFA Champions League 2024–25 data together in one place. It provides an interactive dashboard for exploring competition fixtures, match results, standings, top scorers, and assists.
 
-API Ninjas is documented as a possible secondary source for UCL fixtures, standings, clubs and squads, but its free plan does not replace detailed lineups and match statistics. Do not merge providers' IDs without an explicit mapping table.
+The application uses API-Football to retrieve competition data, FastAPI to serve backend endpoints, and Supabase for persistent data storage.
 
-No provider can guarantee uninterrupted data delivery. The app preserves the last successful database snapshot, displays data freshness, and marks unavailable fields honestly. Check each provider's current terms, rate limits, attribution and commercial-use rules before public deployment.
+## ✨ Features
 
-## Setup
+- **Interactive Dashboard:** Responsive interface for exploring Champions League data.
+- **Fixtures & Results:** Access match schedules and completed match results.
+- **League Standings:** Explore competition standings.
+- **Top Scorers:** Track leading goal scorers.
+- **Top Assists:** View players with the most assists.
+- **Football Data Integration:** Fetch competition data through API-Football.
+- **Data Synchronization:** Backend workflows retrieve and store competition data.
+- **Persistent Storage:** Supabase integration for storing football data.
+- **Responsive UI:** Designed for desktop and mobile screens.
 
-### 1. Supabase
+## 🛠️ Tech Stack
 
-1. Create a Supabase project.
-2. Open SQL Editor and run `supabase/schema.sql`.
-3. Copy the project URL and service-role key into `backend/.env` (never expose the service-role key to the browser).
+| Category | Technologies |
+|---|---|
+| Frontend | Next.js, React.js, TypeScript |
+| Styling | Tailwind CSS |
+| Backend | Python, FastAPI |
+| Database | Supabase |
+| Football Data API | API-Football |
+| Frontend Hosting | Netlify |
+| Backend Hosting | Render |
+| Version Control | Git, GitHub |
 
-### 2. Backend
+## 🏗️ Project Architecture
+
+```text
+UVCL/
+│
+├── frontend/
+│   ├── app/
+│   ├── public/
+│   ├── package.json
+│   └── ...
+│
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── store.py
+│   │   └── ...
+│   ├── requirements.txt
+│   └── ...
+│
+├── README.md
+└── ...
+```
+
+## ⚙️ Getting Started
+
+Follow these instructions to run UVCL locally.
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
+cd YOUR_REPOSITORY
+```
+
+### 2. Backend Setup
+
+Navigate to the backend directory:
 
 ```bash
 cd backend
-python -m venv .venv
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-uvicorn app.main:app --reload --port 8000
 ```
 
-Set `API_FOOTBALL_KEY`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY`. The app can start without credentials and will return an empty, clearly-labelled data state.
+Create a virtual environment:
 
-### 3. Frontend
+```bash
+python -m venv .venv
+```
+
+Activate it on Windows:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Create a `.env` file inside the backend directory:
+
+```env
+API_FOOTBALL_KEY=your_api_football_key
+API_FOOTBALL_BASE_URL=https://v3.football.api-sports.io
+API_FOOTBALL_LEAGUE_ID=2
+API_FOOTBALL_SEASON=2024
+
+SUPABASE_URL=your_supabase_project_url
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+
+CORS_ORIGINS=http://localhost:3000
+```
+
+**Important:** Never commit your `.env` file or expose your Supabase service role key or API credentials publicly.
+
+Start the backend server:
+
+```bash
+python -m uvicorn app.main:app --reload --port 8000
+```
+
+Backend will be available at:
+
+```text
+http://localhost:8000
+```
+
+API documentation:
+
+```text
+http://localhost:8000/docs
+```
+
+### 3. Frontend Setup
+
+Open a new terminal and navigate to the frontend directory:
 
 ```bash
 cd frontend
+```
+
+Install dependencies:
+
+```bash
 npm install
-cp .env.example .env.local
+```
+
+Create a `.env.local` file:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8000
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
 
-Set `NEXT_PUBLIC_API_URL=http://localhost:8000`.
+Frontend will be available at:
 
-## Synchronisation
+```text
+http://localhost:3000
+```
 
-Run `python -m app.sync` from `backend/` for a one-off sync. Schedule it using a hosted cron service or a persistent worker. The starter deliberately does not run an unbounded in-process scheduler: serverless instances can sleep/restart, and duplicate schedulers can waste the free API quota.
+## 🔌 Backend API Endpoints
 
-Suggested policy for a 100-request/day plan:
+The FastAPI backend exposes endpoints for retrieving competition data.
 
-- Fixtures and standings: once daily when no match is in progress.
-- Upcoming match lineups: one fetch around the expected announcement window, then one retry if absent.
-- Live matches: prioritise live fixture/event updates and avoid repeatedly fetching every historical match.
-- Player/fixture statistics: fetch after full time and cache permanently; refresh only if provider data changes.
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | Backend health check |
+| GET | `/api/overview` | Competition overview |
+| GET | `/api/fixtures` | Fixture data |
+| GET | `/api/{kind}` | Retrieve data by category |
+| GET | `/api/provider-preview/{kind}` | Preview provider data |
+| POST | `/api/sync` | Synchronize competition data |
 
-For production, add a scheduler with a single distributed lock, exponential backoff, request-budget accounting and provider coverage checks. Configure schedules to stay within the provider's quota.
+Interactive API documentation is available at `/docs`.
 
-## Deployment
+## 🏆 Competition Configuration
 
-- Frontend: Vercel (free tier subject to current limits).
-- Backend: a free-tier container host if available, or a scheduled worker/cron host. Free hosting may sleep and may not guarantee continuous live updates.
-- Database: Supabase free tier subject to storage, egress and pause limits.
+UVCL is configured for the **2024–25 UEFA Champions League season**.
 
-For a season-long unattended deployment, configure billing/usage alerts and verify free-tier limits. A free tier is not a guarantee of continuous uptime.
+| Configuration | Value |
+|---|---|
+| Competition | UEFA Champions League |
+| API-Football League ID | `2` |
+| API Season | `2024` |
+| API Provider | API-Football |
 
-## Next implementation milestones
+API-Football represents seasons using their starting year, so the 2024–25 season is requested using `season=2024`. 
 
-1. Confirm the 2026/27 UCL league ID, season ID and endpoint coverage from your API-Football dashboard.
-2. Add robust upserts and provider-ID mapping to Supabase (the initial adapter includes the sync foundation).
-3. Complete match events, lineups and player-stat normalisation based on actual provider response samples.
-4. Add a protected admin diagnostics page, health checks, cron authentication and monitoring.
-5. Add automated integration tests using saved API response fixtures.
+## 🚀 Deployment
+
+The application is deployed using the following services:
+
+| Component | Platform |
+|---|---|
+| Frontend | Netlify |
+| Backend | Render |
+| Database | Supabase |
+
+### Deployment Environment Variables
+
+**Backend (Render):**
+- `API_FOOTBALL_KEY`
+- `API_FOOTBALL_BASE_URL`
+- `API_FOOTBALL_LEAGUE_ID`
+- `API_FOOTBALL_SEASON`
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `CORS_ORIGINS`
+
+**Frontend (Netlify):**
+- `NEXT_PUBLIC_API_URL`
+
+Set the frontend API URL to your deployed backend URL.
+
+## 🔐 Security
+
+- Keep API keys and database credentials in environment variables.
+- Never upload `.env` or `.env.local` files to GitHub.
+- Keep Supabase service role credentials private.
+- Configure CORS to allow only trusted frontend origins.
+
+## 📚 Resources
+
+- [API-Football Documentation](https://www.api-football.com/documentation-v3)
+- [Next.js Documentation](https://nextjs.org/docs)
+- [FastAPI Documentation](https://fastapi.tiangolo.com/)
+- [Supabase Documentation](https://supabase.com/docs)
+- [Netlify Documentation](https://docs.netlify.com/)
+- [Render Documentation](https://render.com/docs)
+
+## 👨‍💻 Author
+
+**Yuvraj Singh Dodiya**
+
+- GitHub: https://github.com/yuvraj
+- LinkedIn: https://linkedin.com/in/yuvraj
+
+---
+
+⭐ If you find this project interesting, consider giving it a star on GitHub.
+
+**UVCL — Bringing the UEFA Champions League 2024–25 season closer to football fans.**
